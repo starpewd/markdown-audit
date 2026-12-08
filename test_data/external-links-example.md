@@ -2,7 +2,7 @@
 
 ## Getting Started
 
-This is a [good page](test_good.md). The image ![logo](images/logo.png) should work too.
+This is a [good page](external-links-example.md). The image ![logo](images/logo.png) should work too.
 
 Here are some [[external]](https://www.google.com) links:
 - Check out [Python docs](https://docs.python.org/3/)

@@ -3,8 +3,6 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
-from pathlib import Path
-from typing import Literal
 
 
 class ProblemType(Enum):
@@ -22,6 +20,22 @@ class Severity(Enum):
     WARNING = "warning"
 
 
+class LinkRefState(Enum):
+    """Reference-resolution state of a Link.
+
+    Distinguishes the different Markdown states that can produce an empty
+    URL:
+
+    - ``OK`` — resolved (or no reference involved).
+    - ``UNDEFINED`` — reference-style link whose definition cannot be found.
+    - ``EMPTY`` — explicitly defined inline destination that is empty
+      (``[text]()``), which is a valid empty href, not a missing reference.
+    """
+    OK = "ok"
+    UNDEFINED = "undefined"
+    EMPTY = "empty"
+
+
 @dataclass(frozen=True)
 class Location:
     """Represents a location in a Markdown file."""
@@ -35,24 +49,37 @@ class Location:
 @dataclass(frozen=True)
 class Heading:
     """Represents an ATX heading in a Markdown file."""
-    text: str
-    anchors: list[str]
-    lines: list[int]
+    text: str = ""
+    level: int = 0
+    anchors: list[str] = field(default_factory=list)   # CommonMark anchor ids (unique)
+    lines: list[int] = field(default_factory=list)     # Source line numbers
+    slug: str = ""                                     # Raw normalized slug (pre-dedup)
+
+    @property
+    def line_number(self) -> int:
+        """First source line of the heading."""
+        return self.lines[0] if self.lines else 0
+
+    @property
+    def commonmark_id(self) -> str:
+        """First anchor (the canonical CommonMark-style id)."""
+        return self.anchors[0] if self.anchors else ""
 
     def __hash__(self) -> int:
-        return hash((self.text, tuple(self.anchors)))
+        return hash((self.text, tuple(self.anchors), self.level, self.slug))
 
 
 @dataclass(frozen=True)
 class Link:
     """Represents a link found in Markdown content."""
-    path: str  # Resolved path
-    link_text: str | None
-    image: bool
-    line: int
+    path: str = ""                                      # Raw URL/target
+    text: str = ""                                      # Inline text of the link
+    image: bool = False                                  # True if ![image]
+    line_number: int = 0
+    ref_state: LinkRefState = LinkRefState.OK
 
     def __hash__(self) -> int:
-        return hash((self.path, self.link_text, self.image, self.line))
+        return hash((self.path, self.text, self.image, self.line_number, self.ref_state))
 
 
 @dataclass(frozen=True)

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/markdown-audit/schemas/issues.schema.json",
+  "title": "Markdown Audit issues",
+  "type": "object",
+  "required": ["issues"],
+  "additionalProperties": false,
+  "properties": {
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "file", "line", "message", "url", "anchor"],
+        "additionalProperties": false,
+        "properties": {
+          "type": {"type": "string", "enum": ["broken-link", "outside-root-link", "missing-heading", "missing-query-fragment", "circular-link", "missing-anchor"]},
+          "file": {"type": "string"},
+          "line": {"type": "integer", "minimum": 0},
+          "message": {"type": "string"},
+          "url": {"type": "string"},
+          "anchor": {"type": "string"},
+          "reason": {"type": "string"}
+        }
+      }
+    }
+  }
+}
